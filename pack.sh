@@ -17,7 +17,7 @@ llvm-strip -o "$port/librw/libgtasa_librw_ui.so" "$build/librw/libgtasa_librw_ui
 chmod 755 "$port/gta_sa" "$stage/Grand Theft Auto San Andreas.sh"
 # SDL2, OpenAL and the Vulkan loader are the system's.
 for lib in libogg.so.0 libvorbis.so.0 libvorbisfile.so.3; do
-  cp -L "$sysroot/usr/lib/aarch64-linux-gnu/$lib" "$port/libs/"
+  cp -L "$sysroot/usr/lib/${ARCH:-aarch64}-linux-gnu/$lib" "$port/libs/"
 done
 (cd "$stage" && zip -qr -X "$out/gtasa.zip" "Grand Theft Auto San Andreas.sh" gtasa)
 rm -r "$stage"

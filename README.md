@@ -53,6 +53,9 @@ cmake --build build-a64
 
 `./pack.sh reSA librw-vulkan build-a64 /path/to/sysroot .` then makes `gtasa.zip`.
 
+On an aarch64 Debian 13, `ci/build.sh` does all of it with the packages of `ci/packages.txt`. That is how GitHub builds
+the releases. A release marked as a pre-release was built automatically and hasn't been played on a handheld yet.
+
 ## Known issues
 
 - A rare crash while skipping the opening cutscene.
