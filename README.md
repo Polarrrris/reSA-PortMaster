@@ -34,6 +34,21 @@ The package:
 
 `port/` has the port's files in the PortMaster repository layout. The game binary is only in the release zip.
 
+## The PlayStation 2's picture
+
+Options > Graphics > PS2 Graphics draws the scene as the PlayStation 2 did, from the PC version's files. With your own
+disc of the PlayStation 2 version you get its map, models and textures too:
+
+1. On a Linux PC, build reSA ([its README](https://github.com/Polarrrris/reSA#build)) and run
+   `build/linux/ps2import DISC GAME OUT`: DISC is a folder with the disc's files, GAME the PC version's folder, OUT a new
+   folder. It takes 0.9 GB.
+2. Copy OUT to the card without its links (`rsync -r --no-links OUT/ .../roms/ports/gtasa/ps2data/`). The PC version's
+   files stay where they are, the sounds, scripts, texts and menus come from them.
+3. Start the game. It uses `ps2data` whenever it's there. With new settings (no `userfiles/sa.ini` yet) PS2 Graphics is
+   on; otherwise turn it on in the menu.
+
+The game always runs its original 30 steps a second. A higher Frame Rate shows worked-out pictures between them.
+
 ## Build from source
 
 The source is in [reSA](https://github.com/Polarrrris/reSA) and

@@ -2,7 +2,7 @@
 Renderer=vulkan
 Resolution=640x480x32
 SkipDeviceWindow=1
-FrameLimit=30
+FrameRate=30
 VerticalSync=1
 DrawDistance=0.925
 DrawDistanceToFog=0

@@ -32,7 +32,25 @@ fi
 # Settings, saves and the pipeline cache are kept in userfiles
 export GTASA_USER_DIR="$GAMEDIR/userfiles"
 mkdir -p "$GTASA_USER_DIR"
-[ -f "$GTASA_USER_DIR/sa.ini" ] || cp sa.ini.default "$GTASA_USER_DIR/sa.ini"
+NEWSETTINGS=
+[ -f "$GTASA_USER_DIR/sa.ini" ] || { cp sa.ini.default "$GTASA_USER_DIR/sa.ini"; NEWSETTINGS=1; }
+
+# With the PlayStation 2 disc's files in ps2data (README): those, and the PC version's for the rest. The card's file
+# system has no links, so the folder is put together in memory. All names in lower case, as ps2data's are.
+DATA="$GAMEDIR"
+if [ -f ps2data/models/gta3.img ]; then
+  DATA=/tmp/gtasa-data
+  rm -rf "$DATA"
+  mkdir -p "$DATA"
+  find anim audio data models movies text stream.ini -type f 2>/dev/null | while IFS= read -r file; do
+    to="$DATA/${file,,}"
+    [ -d "${to%/*}" ] || mkdir -p "${to%/*}"
+    ln -s "$GAMEDIR/$file" "$to"
+  done
+  cp -rsf "$GAMEDIR/ps2data/." "$DATA/"
+  # The first time, the original's picture too (Options > Graphics > PS2 Graphics)
+  [ -z "$NEWSETTINGS" ] || sed -i 's/^\[Display\].*/&\nPS2Graphics=1\nPS2ColourTone=1\nPS2Colours16Bit=1/' "$GTASA_USER_DIR/sa.ini"
+fi
 
 chmod +x gta_sa
 $ESUDO chmod 666 /dev/uinput
@@ -45,7 +63,7 @@ export GLIBC_TUNABLES=glibc.malloc.arena_max=2 # less memory
 $GPTOKEYB "gta_sa" &
 pm_platform_helper "$GAMEDIR/gta_sa"
 START=$SECONDS
-./gta_sa --data "$GAMEDIR"
+./gta_sa --data "$DATA"
 RESULT=$?
 echo "exit $RESULT"
 if [ $RESULT -ne 0 ] && [ $((SECONDS - START)) -lt 10 ]; then
