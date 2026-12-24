@@ -6,6 +6,10 @@ here=$(cd "$(dirname "$0")/.." && pwd)
 sources=$(realpath "$1") out=$(realpath "$2")
 build=$PWD/build  # always the same path: it is in the binary, and equal files make no release
 
+if [[ ! -e $sources/reSA/thirdparty/gtasamf/CMakeLists.txt ]]; then
+  git -C "$sources/reSA" submodule update --init --depth=1 thirdparty/gtasamf
+fi
+
 # What the system finds by itself (auto) is asked for here, so that a missing package fails instead of leaving it out.
 CC=clang CXX=clang++ cmake -S "$sources/reSA/port/linux" -B "$build" -G Ninja -DCMAKE_BUILD_TYPE=Release \
   -DCMAKE_EXE_LINKER_FLAGS=-fuse-ld=lld -DCMAKE_SHARED_LINKER_FLAGS=-fuse-ld=lld \
