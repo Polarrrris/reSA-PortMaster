@@ -14,7 +14,8 @@ fi
 CC=clang CXX=clang++ cmake -S "$sources/reSA/port/linux" -B "$build" -G Ninja -DCMAKE_BUILD_TYPE=Release \
   -DCMAKE_EXE_LINKER_FLAGS=-fuse-ld=lld -DCMAKE_SHARED_LINKER_FLAGS=-fuse-ld=lld \
   -DGTASA_PORT_ARCH="$(uname -m)" -DGTASA_PORT_VULKAN=on -DGTASA_PORT_MOVIES=ffmpeg -DGTASA_PORT_USERTRACKS=ffmpeg \
-  -DGTASA_PORT_AUDIO=openal -DGTASA_PORT_WINDOW=sdl2 -DGTASA_RWVK_DIR="$sources/librw-vulkan"
+  -DGTASA_PORT_AUDIO=openal -DGTASA_PORT_WINDOW=sdl2 -DGTASA_RWVK_DIR="$sources/librw-vulkan" \
+  -DCMAKE_BUILD_RPATH_USE_ORIGIN=ON  # librw is found beside the program, not in this build folder
 cmake --build "$build"
 ctest --test-dir "$build" --output-on-failure
 
@@ -33,3 +34,16 @@ for file in "$build/gta_sa" "$build/librw/libgtasa_librw_ui.so"; do
   done
 done
 "$here/pack.sh" "$sources/reSA" "$sources/librw-vulkan" "$build" / "$out"
+
+# The zip's program must find everything where a handheld unpacks it, without this build folder
+check=$(mktemp -d)
+python3 -m zipfile -e "$out/gtasa.zip" "$check"
+mv "$build" "$build.away"
+chmod +x "$check/gtasa/gta_sa"
+libraries=$(LD_LIBRARY_PATH="$check/gtasa/libs" ldd "$check/gtasa/gta_sa" 2>&1)
+mv "$build.away" "$build"
+if grep 'not found' <<< "$libraries"; then
+  echo "The packed gta_sa doesn't find its libraries" >&2; exit 1
+fi
+grep -F "$check/gtasa/librw/libgtasa_librw_ui.so" <<< "$libraries"
+rm -r "$check"
