@@ -22,34 +22,28 @@ cd "$GAMEDIR"
 
 > "$GAMEDIR/log.txt" && exec > >(tee "$GAMEDIR/log.txt") 2>&1
 
-if [ -z "$(find -L . -maxdepth 2 -ipath './models/gta3.img')" ]; then
-  pm_message "Missing game files. Copy the PC game's files to ports/gtasa."
+# The PC version's files here, or the PlayStation 2 version's in ps2data (README)
+if [ -f ps2data/data/script/main.scm ] && [ -f ps2data/models/gta3.img ]; then
+  DATA="$GAMEDIR/ps2data"
+elif [ -n "$(find -L . -maxdepth 2 -ipath './models/gta3.img')" ]; then
+  DATA="$GAMEDIR"
+else
+  pm_message "Missing game files. Copy the game's files to ports/gtasa, see gtasa.md there."
   sleep 5
   pm_finish
   exit 1
 fi
 
-# Settings, saves and the pipeline cache are kept in userfiles
+# Settings, saves and the pipeline cache are kept in userfiles, the PlayStation 2 version's in userfiles-ps2: its
+# scripts can't go on with the PC version's saves
 export GTASA_USER_DIR="$GAMEDIR/userfiles"
+[ "$DATA" = "$GAMEDIR" ] || export GTASA_USER_DIR="$GAMEDIR/userfiles-ps2"
 mkdir -p "$GTASA_USER_DIR"
-NEWSETTINGS=
-[ -f "$GTASA_USER_DIR/sa.ini" ] || { cp sa.ini.default "$GTASA_USER_DIR/sa.ini"; NEWSETTINGS=1; }
-
-# With the PlayStation 2 disc's files in ps2data (README): those, and the PC version's for the rest. The card's file
-# system has no links, so the folder is put together in memory. All names in lower case, as ps2data's are.
-DATA="$GAMEDIR"
-if [ -f ps2data/models/gta3.img ]; then
-  DATA=/tmp/gtasa-data
-  rm -rf "$DATA"
-  mkdir -p "$DATA"
-  find anim audio data models movies text stream.ini -type f 2>/dev/null | while IFS= read -r file; do
-    to="$DATA/${file,,}"
-    [ -d "${to%/*}" ] || mkdir -p "${to%/*}"
-    ln -s "$GAMEDIR/$file" "$to"
-  done
-  cp -rsf "$GAMEDIR/ps2data/." "$DATA/"
-  # The first time, the original's picture too (Options > Graphics > PS2 Graphics)
-  [ -z "$NEWSETTINGS" ] || sed -i 's/^\[Display\].*/&\nPS2Graphics=1\nPS2ColourTone=1\nPS2Colours16Bit=1/' "$GTASA_USER_DIR/sa.ini"
+if [ ! -f "$GTASA_USER_DIR/sa.ini" ]; then
+  cp sa.ini.default "$GTASA_USER_DIR/sa.ini"
+  # With the PlayStation 2 version its picture too (Options > Graphics > PS2 Graphics)
+  [ "$DATA" = "$GAMEDIR" ] ||
+    sed -i 's/^\[Display\].*/&\nPS2Graphics=1\nPS2ColourTone=1\nPS2Colours16Bit=1/' "$GTASA_USER_DIR/sa.ini"
 fi
 
 chmod +x gta_sa
