@@ -7,18 +7,19 @@ R36S (Mali-G31, 1 GB of memory, dArkOS): 30 fps, with a small drop now and then.
 
 ![The game with the port's default settings](port/screenshot.jpg)
 
-No game data is included. You need the files of the PC game, version 1.0, or
-[your PlayStation 2 disc](#the-playstation-2s-picture-and-version). Other PC versions are not tested; the mobile
-version and the Definitive Edition don't work.
+No game data is included. You need your own American PS2 disc, or the files of the PC game, version 1.0.
 
 ## Install
 
-1. Download `gtasa.zip` from [Releases](../../releases) and unzip it into `roms/ports/`.
-2. Copy the folders `anim`, `audio`, `data`, `models` and `text`, and the file `stream.ini`, from the game into
-   `roms/ports/gtasa/` (4.7 GB). `movies` is not needed.
-3. Start "Grand Theft Auto San Andreas" from Ports. Select + Start quits.
+1. Download `gtasa.zip` from [Releases](../../releases) and unzip it into `roms/ports/`, or install it with PortMaster through the [PortMaster-Ports](https://github.com/Polarrrris/PortMaster-Ports) source.
+2. Copy the image of your own American PS2 disc (SLUS-20946, version 3.00) into `roms/ports/gtasa/`: an `.iso` (4.5 GB) or a `.chd` (about 2.7 GB), with any file name. A FAT32 card can only take the `.chd`, its files can't be larger than 4 GB.
+3. Start "Grand Theft Auto San Andreas" from Ports. The first start makes the game's files from the image, which takes some minutes and needs 5.6 GB more. Then the game starts, and you can delete the image.
 
-It needs a Vulkan 1.3 driver, glibc 2.38 or newer, and SDL2, OpenAL and the Vulkan loader from the system. There is no
+If the card has no room for both, run `ps2import DISC.iso NEW_FOLDER` of [reSA](https://github.com/Polarrrris/reSA#build) on a Linux PC and copy the folder as `gtasa/ps2data`.
+
+**With the PC version:** instead of step 2, copy the folders `anim`, `audio`, `data`, `models` and `text`, and the file `stream.ini`, of version 1.0 into `gtasa/` (4.7 GB). `movies` is not needed. Other PC versions are not tested; the mobile version and the Definitive Edition don't work.
+
+Select + Start quits the game. It needs a Vulkan 1.3 driver, glibc 2.38 or newer, and SDL2, OpenAL and the Vulkan loader from the system. There is no
 OpenGL ES version to fall back to.
 
 There is another San Andreas port, made from the mobile version, that uses the same folder and launcher name. Don't
@@ -39,14 +40,8 @@ The package:
 
 Options > Graphics > PS2 Graphics draws the scene as the PlayStation 2 did, also with the PC version's files.
 
-You can also play the PlayStation 2 version itself, from your own American disc, version 3.00 (SLUS-20946), without the
-PC version:
-
-1. On a Linux PC, build reSA ([its README](https://github.com/Polarrrris/reSA#build)) and run
-   `build/linux/ps2import DISC.iso ps2data`. Unpack a `.chd` first with `chdman extractdvd -i DISC.chd -o DISC.iso`.
-2. Copy the new folder `ps2data` (5.3 GB) to `roms/ports/gtasa/`.
-3. Start the game. It uses `ps2data` whenever it's there, with PS2 Graphics on and settings and saves of its own in
-   `gtasa/userfiles-ps2/`: the two versions can't load each other's saves.
+With files made from the PlayStation 2 disc (`gtasa/ps2data`) this is on from the start, and settings and saves are in
+`gtasa/userfiles-ps2/`: the two versions can't load each other's saves.
 
 The game always runs its original 30 steps a second. A higher Frame Rate shows worked-out pictures between them.
 

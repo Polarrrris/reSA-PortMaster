@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # build.sh SOURCES OUT: builds reSA on aarch64 Debian 13 (the packages of packages.txt) and packs OUT/gtasa.zip.
-# SOURCES holds the checkouts of reSA and librw-vulkan. Used by .github/workflows/build.yml.
+# SOURCES holds the checkouts of reSA, librw-vulkan and PortMaster-Ports. Used by .github/workflows/build.yml.
 set -euo pipefail
 here=$(cd "$(dirname "$0")/.." && pwd)
 sources=$(realpath "$1") out=$(realpath "$2")
@@ -33,7 +33,7 @@ for file in "$build/gta_sa" "$build/librw/libgtasa_librw_ui.so"; do
     esac
   done
 done
-"$here/pack.sh" "$sources/reSA" "$sources/librw-vulkan" "$build" / "$out"
+PORTS="$sources/PortMaster-Ports" DISC_CXX=clang++ "$here/pack.sh" "$sources/reSA" "$sources/librw-vulkan" "$build" / "$out"
 
 # The zip's program must find everything where a handheld unpacks it, without this build folder
 check=$(mktemp -d)

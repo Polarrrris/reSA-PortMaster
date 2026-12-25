@@ -22,16 +22,17 @@ cd "$GAMEDIR"
 
 > "$GAMEDIR/log.txt" && exec > >(tee "$GAMEDIR/log.txt") 2>&1
 
-# The PC version's files here, or the PlayStation 2 version's in ps2data (README)
+# The PlayStation 2 version's files in ps2data, made from the player's disc, an .iso or .chd in this folder; or the PC version's here
 if [ -f ps2data/data/script/main.scm ] && [ -f ps2data/models/gta3.img ]; then
   DATA="$GAMEDIR/ps2data"
 elif [ -n "$(find -L . -maxdepth 2 -ipath './models/gta3.img')" ]; then
   DATA="$GAMEDIR"
 else
-  pm_message "Missing game files. Copy the game's files to ports/gtasa, see gtasa.md there."
-  sleep 5
-  pm_finish
-  exit 1
+  source "$GAMEDIR/disc.sh"
+  DISC_ID=SLUS_209.46 DISC_MB=5430 DISC_TO="$GAMEDIR/ps2data" DISC_LAST=data
+  disc_make() { "$GAMEDIR/ps2import" "$1" "$2"; }
+  disc_import || { pm_finish; exit 1; }
+  DATA="$GAMEDIR/ps2data"
 fi
 
 # Settings, saves and the pipeline cache are kept in userfiles, the PlayStation 2 version's in userfiles-ps2: its

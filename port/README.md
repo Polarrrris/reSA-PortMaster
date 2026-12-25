@@ -6,9 +6,12 @@ The game is built from [reSA](https://github.com/Polarrrris/reSA), and its Vulka
 
 ## Installation
 
-Copy the folders `anim`, `audio`, `data`, `models` and `text`, and the file `stream.ini`, from the PC game, version 1.0, into `ports/gtasa/` (4.7 GB). `movies` is not needed. Other PC versions are not tested; the mobile version and the Definitive Edition don't work.
+1. Copy the image of your own American PS2 disc (SLUS-20946, version 3.00) into `roms/ports/gtasa/`: an `.iso` (4.5 GB) or a `.chd` (about 2.7 GB), with any file name. A FAT32 card can only take the `.chd`, its files can't be larger than 4 GB.
+2. Start "Grand Theft Auto San Andreas" from Ports. The first start makes the game's files from the image, which takes some minutes and needs 5.6 GB more. Then the game starts, and you can delete the image.
 
-Or make a folder `ps2data` from your American PlayStation 2 disc, version 3.00, with reSA's `ps2import` on a PC, and copy it to `ports/gtasa/` (5.3 GB). See [reSA-PortMaster](https://github.com/Polarrrris/reSA-PortMaster).
+If the card has no room for both, run `ps2import DISC.iso NEW_FOLDER` of [reSA](https://github.com/Polarrrris/reSA#build) on a Linux PC and copy the folder as `gtasa/ps2data`.
+
+**With the PC version:** instead of step 1, copy the folders `anim`, `audio`, `data`, `models` and `text`, and the file `stream.ini`, of version 1.0 into `gtasa/` (4.7 GB). `movies` is not needed. Other PC versions are not tested; the mobile version and the Definitive Edition don't work.
 
 The first launch is slower while the graphics pipelines are built. They are kept in `ports/gtasa/userfiles/cache`.
 
